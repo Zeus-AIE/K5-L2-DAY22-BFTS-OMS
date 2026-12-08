@@ -1,19 +1,19 @@
-# Báo cáo cá nhân Day 22 OMS — Phan Lê Hoàng Phúc (2A202603180)
+# Báo cáo cá nhân Day 22 OMS - Phan Lê Hoàng Phúc (2A202603180)
 
 ## Phần việc phụ trách
 
-- **Vai trò**: Người D — Gán độc lập lần hai (Double Annotation, gói ca sáng `class-a`).
-- **Phạm vi ảnh & loại nhãn**:
-  - Gán độc lập lần hai OMS (từ ảnh gốc, không mở XML của lượt 1 trước khi export) trên 5 ảnh: `d22_wa08.jpg`, `d22_wa11.jpg`, `d22_wa13.jpg`, `d22_wa15.jpg`, `d22_wa17.jpg`.
-  - Gán độc lập lần hai Pose 17 trên 3 ảnh: `d22_wa08.jpg`, `d22_wa13.jpg`, `d22_wa20.jpg`.
-  - Bàn giao bản gán độc lập cho Reviewer (Người E) đối chiếu và tính độ đồng thuận IAA.
+Tôi đảm nhận vai trò Người D, thực hiện gán độc lập lần hai cho gói ca sáng class-a của nhóm BFTS. Phạm vi công việc gồm gán độc lập OMS trên 5 ảnh là d22_wa08.jpg, d22_wa11.jpg, d22_wa13.jpg, d22_wa15.jpg và d22_wa17.jpg từ ảnh gốc, không mở file prelabel và không xem nhãn lượt một trước khi xuất dữ liệu. Bên cạnh đó, tôi gán độc lập Pose 17 trên 3 ảnh là d22_wa08.jpg, d22_wa13.jpg và d22_wa20.jpg. Sau khi tự kiểm tra bằng bộ công cụ của bài lab, tôi bàn giao toàn bộ hai file kết quả độc lập cho Trưởng nhóm kiêm Reviewer là Lã Thái Hòa để đối chiếu với lượt một và tính độ đồng thuận IAA.
 
 ## Đóng góp và kiểm chéo
 
-- [Cần điền sau khi hoàn tất gán/review]: Ghi đóng góp cụ thể khi gán độc lập, kết quả đối chiếu với lượt 1 (các ca khác biệt về `seat`, `belt`, `age` hoặc tọa độ điểm Pose) và ít nhất một ca bất đồng đã thảo luận để chốt vào `exports/after/`.
+Tôi đã hoàn thành việc gán độc lập cả 5 ảnh OMS với tổng cộng 14 box và 3 ảnh Pose 17 với 4 skeleton. Khi chạy kiểm tra cục bộ bằng oms_lab check, cả hai file đều không có lỗi ERROR. File OMS chỉ có 4 cảnh báo REVIEW dạng R_PENDING do đã bật cờ can_review bằng true cho đầy đủ 4 box trẻ em theo đúng guideline, còn file Pose 17 không phát sinh lỗi hay cảnh báo nào.
+
+Khi Reviewer tiến hành đối chiếu bản gán độc lập của tôi với lượt một của Nguyễn Huy Vượng và Nguyễn Thế Phách, phần OMS đạt độ khớp hình học rất cao với Box F1 bằng 1.0 cho toàn bộ 14 cặp box, Mean IoU đạt 0.9578, Min IoU đạt 0.856 và tỷ lệ đạt ngưỡng IoU là 100 phần trăm. Các thuộc tính label, seat, age và can_review đồng thuận hoàn toàn 100 phần trăm với hệ số kappa bằng 1.0, không có lỗi nghiêm trọng hay lỗi lớn nào. Phần Pose 17 khớp đủ 4 trên 4 skeleton, không có trường hợp nào bị đảo nhầm trái phải theo chiều ảnh, sai số trung bình Mean L2 là 8.28 px, độ đồng thuận trạng thái điểm đạt 0.75, Visible PCK tại ngưỡng 5 px đạt 0.5714 và Occluded PCK tại ngưỡng 20 px đạt 0.8421. Riêng ảnh d22_wa13.jpg ở ghế S3 đạt mức khớp rất cao với độ đồng thuận trạng thái 0.9412 và Mean L2 chỉ 4.15 px.
+
+Qua quá trình đối chiếu và thảo luận cùng Reviewer, chúng tôi đã rà soát và chốt các điểm khác biệt để hoàn thiện bản cuối trong exports/after. Thứ nhất là bất đồng về nhãn belt trên ảnh d22_wa13.jpg đối với trẻ em ngồi ghế S3, khi lượt một của Phách gán là not_fastened còn tôi gán là unknown vì em bé nằm trong nôi sơ sinh, góc chụp tối và áo che vùng dây đai nên khó khẳng định chắc chắn. Nhóm đã thống nhất phương án cuối theo ảnh gốc và ghi rõ lý do vào qc/review_log.csv. Thứ hai là trên ảnh d22_wa08.jpg ở ghế S3, khi soi ảnh overlay Pose 17 giữa hai lượt, tôi và Reviewer phát hiện điểm gối phải ảnh ID 14 của lượt một hơi cao lên phần đùi trên và lệch 24.3 px so với vị trí khớp gối thực tế ở bản của tôi, từ đó Reviewer đã hạ nhẹ điểm ID 14 xuống đúng khớp gối trẻ khi chốt bản exports/after/pose.xml. Thứ ba là khi kiểm chéo ảnh d22_wa17.jpg, bản của tôi giúp phát hiện cạnh trên box child_seat ở ghế S5 của bản after hơi lấn khoảng 15 px lên phần tựa đầu xám phía sau để Reviewer cân nhắc tinh chỉnh. Ngược lại, tôi cũng thống nhất giữ theo bản after đối với 7 trường hợp bật cờ occluded bằng 1 trên các box bị cắt mép ảnh hoặc che khuất ở các ảnh wa08, wa11, wa13, wa15 và wa17, cũng như giữ các trạng thái điểm Pose chuẩn xác hơn của lượt một trên ảnh d22_wa08.jpg ghế S5 và ảnh d22_wa20.jpg ghế S5.
 
 ## Bằng chứng
 
-- [Cần điền sau khi hoàn tất gán/review]:
-  - Phạm vi ảnh: OMS (`d22_wa08`, `d22_wa11`, `d22_wa13`, `d22_wa15`, `d22_wa17`) và Pose (`d22_wa08`, `d22_wa13`, `d22_wa20`).
-  - Báo cáo IAA (`iaa.md`), mục `qc/review_log.csv` và mã annotation liên quan: `[Cần bổ sung]`.
+Phạm vi ảnh đã thực hiện gồm 5 ảnh OMS (d22_wa08.jpg, d22_wa11.jpg, d22_wa13.jpg, d22_wa15.jpg, d22_wa17.jpg) lưu tại work/double/oms_phuc_d.xml và 3 ảnh Pose 17 (d22_wa08.jpg, d22_wa13.jpg, d22_wa20.jpg) lưu tại work/double/pose_phuc_d.xml.
+
+Các tệp và mã kiểm chứng liên quan gồm kết quả tự kiểm tra oms_lab check với 4 mã annotation trẻ em đã bật can_review là 2e0451039b057f52-b1 trên d22_wa08.jpg, a227a59d85cedf62-b3 trên d22_wa13.jpg, 74ee075b719f8332-b1 trên d22_wa15.jpg và 1de5b86e08166adf-b3 trên d22_wa17.jpg. Ngoài ra còn có báo cáo đối chiếu IAA (iaa.md) cho cả OMS và Pose 17, ảnh so sánh d22_wa17_diff.png, thư mục ảnh overlay reports/bonus/phuc_d_pose_overlays và các dòng ghi nhận bất đồng tương ứng trong qc/review_log.csv.
