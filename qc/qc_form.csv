@@ -1,9 +1,9 @@
 item,question,answer,evidence,reviewer
-1,Mọi person kể cả trẻ đã có box?,,,
-2,Mọi child_seat kể cả ghế trống đã có box?,,,
-3,Seat đúng seat map và trùng ghế có lý do?,,,
-4,Age có căn cứ và ca nghi trẻ đã can_review?,,,
-5,Belt khớp bằng chứng nhìn thấy?,,,
-6,Item đủ cỡ và không phải bộ phận xe?,,,
-7,Box ôm phần nhìn thấy và occluded đúng?,,,
-8,Đã lưu và export XML đủ thuộc tính?,,,
+1,Mọi person kể cả trẻ đã có box?,yes,Du 20 box person (12 adult + 8 child) tren 20 anh sau khi bo sung 5 person thieu tu noisy (wa11 wa13 wa17 wa18 wa20) sua wa15 adult->child va xoa 1 box trung (wa14); ca toi wa05 (ccd364e53932983f-b2) giu box person S3 va xac nhan pose OUT_OF_SCOPE.,La Thai Hoa
+2,Mọi child_seat kể cả ghế trống đã có box?,yes,Du 15 box child_seat gom ca 7 ghe trong (wa06 wa07 wa09 wa16 wa17 wa18 wa20); da bo sung 1 child_seat thieu tu noisy tai wa15 (74ee075b719f8332-b3); 0 loi bo sot child_seat.,La Thai Hoa
+3,Seat đúng seat map và trùng ghế có lý do?,yes,100% tuan thu seat map zoe_rear_v1 (S3=25 box va S5=16 box; S1/S2=0 box); da sua loi S1 tai wa11 (865da63d190cf090-b1) va xoa trung wa14; khong con R_DUP_SEAT (dup_seat_cases=0).,La Thai Hoa
+4,Age có căn cứ và ca nghi trẻ đã can_review?,yes,12 adult va 8 child; 8/8 ca child deu bat can_review=true (wa04 wa05 wa08 wa13 wa15 wa17 wa18 wa20) lam R_CHILD_REVIEW_FLAG giam 5->0 o after; IAA age agreement=1.0 (kappa=1.0).,La Thai Hoa
+5,Belt khớp bằng chứng nhìn thấy?,yes,18/20 person la not_fastened va 2/20 la unknown do vung toi/che khuat (wa05 ccd364e53932983f-b2 va wa09 bfbfd55b1e3ce714-b1); sua 2 loi thieu belt (wa12 wa19) va 6 nhan belt sai tu noisy; wa13 chot not_fastened sau D-IAA.,La Thai Hoa
+6,Item đủ cỡ và không phải bộ phận xe?,yes,Du 6 box item hop le (wa10-b1/-b2 wa12-b2 wa13-b1 wa16-b1 wa19-b1); da sua 3 box item bi gan nham thanh person trong work_noisy (wa12 wa16 wa19); 0 canh bao kich thuoc nho (small_item_flags=0).,La Thai Hoa
+7,Box ôm phần nhìn thấy và occluded đúng?,yes,41/41 box om sat phan nhin thay (mean_iou=0.9578 voi nguoi D va iou_pass_rate=1.0); 24/41 box occluded=true da duoc ra soat sat mep khung hinh/bi che (bao gom wa06-wa09 va doi chieu D-IAA).,La Thai Hoa
+8,Đã lưu và export XML đủ thuộc tính?,yes,Xuat du 4 tep exports/before/{oms pose}.xml va exports/after/{oms pose}.xml (20 anh OMS 41 box; 8 anh Pose 9 skeleton + 1 OUT_OF_SCOPE wa05) voi 0 ERROR va 0 the <meta> CVAT.,La Thai Hoa
