@@ -9,17 +9,33 @@
 
 ## Đóng góp và kiểm chéo
 
-- **Gán nhãn mới OMS (`wa06–wa10`) & Pose 17 (`wa08, wa09, wa13, wa20`)**:
-  - OMS (`d22_wa06.jpg`–`d22_wa10.jpg`): hoàn thành `9` boxes (`0 ERROR`) gồm `3` `child_seat` trống (`wa06 S3`, `wa07 S3`, `wa09 S3`), `1` cặp `child + child_seat` (`wa08 S3`), `2` người lớn (`wa08 S5`, `wa09 S5`), và `2` `item` túi/hành lý đủ kích thước trên `wa10 S3/S5`; chủ động bật `can_review=true` cho trẻ `2e0451039b057f52-b2` (`wa08`).
-  - Pose 17 (`4` ảnh, `5` skeletons): hoàn thành đầy đủ `wa08 S3/S5`, `wa09 S5`, `wa13 S3` (`15` visible/`1` occluded) và `wa20 S5` (`14` visible/`2` occluded) theo chuẩn `chẵn = phải ảnh / lẻ = trái ảnh` (`0` lỗi đảo trái/phải khi đối chiếu IAA).
-- **Chỉnh sửa từ `before -> after` và kiểm chéo với Người D & Reviewer**:
-  - Tự rà soát cập nhật `exports/after/`: bật `occluded=true` cho `5` box bị cắt mép khung hình/che khuất trên `wa06` (`-b1`), `wa07` (`-b1`), `wa08` (`-b3` `S5`), `wa09` (`-b1`, `-b2`); mở rộng `xtl` box `child_seat S3` trên `d22_wa09.jpg` từ `131.0` về `68.0`; và chuyển cổ tay `id=10` bị che bởi thân người trên `d22_wa09.jpg` (`bfbfd55b1e3ce714-p1`) từ `visible` sang `occluded`.
-  - **Ca khó & đối chiếu IAA với Người D (`Phan Lê Hoàng Phúc`)**:
-    - `d22_wa09.jpg` (`bfbfd55b1e3ce714-p1`, `S5`): người lớn ngả người về phía cửa phải chỉ nhìn rõ `4` điểm + tai `id=5` `visible` (`R_SCOPE` — `UNCERTAIN_SCOPE`), phần ngực bị khuất nên chốt `belt=unknown`.
-    - Trên `wa08, wa13, wa20`: kết quả đối chiếu Pose với Người D đạt `Mean L2 = 7.7 px` sau khi thống nhất giữ trạng thái `occluded` chính xác cho các điểm hông/chân bị che (`id=12, 13` trên `wa20 S5` và `wa08`), đồng thời Reviewer điều chỉnh 2 điểm đầu gối `id=14, 15` trên `d22_wa08.jpg` `S3` (`2e0451039b057f52-p1`).
+- **Hoàn thiện gán nhãn lượt 1 (`exports/before/`)**:
+  - Thiết lập môi trường `.venv`, cài gói `class-a-student.zip` (`work/images.jsonl`), tạo 2 task CVAT local (`class-a-BFTS-Vuong-OMS` và `class-a-BFTS-Vuong-Pose`) với đúng Raw JSON schema và xuất định dạng `CVAT for images 1.1`.
+  - Gán mới toàn bộ **5 ảnh OMS** (`d22_wa06.jpg`–`d22_wa10.jpg`, tổng **9 box**) và **4 ảnh Pose 17** (`d22_wa08.jpg`, `d22_wa09.jpg`, `d22_wa13.jpg`, `d22_wa20.jpg`, tổng **5 skeleton** đủ 17 điểm). Tuân thủ quy ước ID chẵn = bên phải ảnh, ID lẻ = bên trái ảnh, không xoay box (axis-aligned) và gắn `outside=1` cho điểm ngoài khung.
+- **Tự kiểm định chéo & xử lý lỗi trước khi bàn giao Reviewer**:
+  - Chạy bộ kiểm tra `oms_lab check` và `src/run_bonus.py audit` trên bản export cá nhân trước khi gửi Trưởng nhóm/Reviewer (Lã Thái Hòa), phát hiện và sửa triệt để 4 lỗi:
+    1. `d22_wa08.jpg`: sửa box `person` trẻ em từ `seat=S1` (`E_SEAT_LAYOUT`, `R_CHILD_DRIVER`, `B_POSE_BOX_MISMATCH`) về đúng `seat=S3`.
+    2. `d22_wa09.jpg`: tăng độ sáng để kiểm tra vùng tối ở `S3`, phát hiện và vẽ bổ sung 1 `child_seat` trống (`seat=S3`) bị khuất bóng.
+    3. `d22_wa10.jpg`: sửa `seat` của balo `item` bên phải ảnh từ `S3` sang `S5`.
+    4. `d22_wa20.jpg`: sửa thuộc tính `seat` của skeleton trẻ em từ `S3` sang `S5` để khớp với box OMS của Người C (Nguyễn Thế Phách).
+  - Sau khi sửa, bản cá nhân đạt **`0 ERROR`** trên `oms_lab check` và `0` lỗi đảo trái/phải (`B_POSE_LR_SWAP`) trên `src/oms_bonus`.
+- **Phối hợp kiểm chéo với Reviewer (Lã Thái Hòa) & Người D (Phan Lê Hoàng Phúc)**:
+  - Giữ nguyên tính độc lập trên các ảnh trùng phạm vi với Người D (`d22_wa08`, `d22_wa13`, `d22_wa20`) khi bàn giao lượt 1 (`exports/before/`).
+  - Sau khi nhận phản hồi review từ Hòa, đã chỉnh sửa đầy đủ để chốt bản cuối (`exports/after/`):
+    - `d22_wa09.jpg` (OMS): mở rộng mép trái box `child_seat(S3)` từ `xtl=131.0` ra `xtl=68.0` để ôm hết phần tay cầm đen trong vùng tối.
+    - Bật cờ `occluded=1` cho cả 5 box chạm/cắt mép khung ảnh (`d22_wa06`, `d22_wa07`, `d22_wa08 person S5`, `d22_wa09 child_seat S3` và `person S5`).
+    - `d22_wa09.jpg` (Pose 17): rà soát lại khớp khuỷu/cổ tay phải ảnh, cập nhật điểm `8` và điểm `10` sang trạng thái `occluded=1`.
+- **Các ca khó đã giải quyết**:
+  - **`d22_wa09.jpg` (ánh sáng yếu & `UNCERTAIN_SCOPE`)**: người lớn ở `S5` cúi gập sát mép phải ảnh nên phần ngực/mặt/chân bị che hoặc ra ngoài khung (`belt=unknown`, skeleton chỉ có mốc đầu tai ID `5` và dưới 6 điểm `visible` → `R_SCOPE`). Đã giữ nguyên box OMS, gắn `outside=1`/`occluded=1` đúng trạng thái từng khớp và ghi nhận `UNCERTAIN_SCOPE` để Reviewer đối chiếu; đồng thời tăng sáng phát hiện thêm nôi trẻ trống (`child_seat`) ở vùng tối `S3`.
+  - **`d22_wa08.jpg` (trẻ em trên `child_seat` & điểm ngoài khung)**: xác nhận `person` ở `S3` là `age=child`, `belt=not_fastened` (dây đỏ treo dọc lưng ghế) và bật `can_review=true` (`R_PENDING`) theo đúng guideline; với người lớn ở `S5`, đặt `outside=1` cho các khớp cổ chân ngoài khung (`16, 17`).
+  - **`d22_wa10.jpg` (đồ vật trong vùng tối)**: ngoài hộp vuông ở `S3`, phát hiện thêm balo tối màu nằm trong bóng tối ở `S5` nhờ tăng Brightness trong CVAT và gán đủ 2 `item` đúng ghế.
 
 ## Bằng chứng
 
-- Phạm vi ảnh phụ trách: `d22_wa06.jpg`–`d22_wa10.jpg` (OMS, `9` boxes) và `d22_wa08`, `d22_wa09`, `d22_wa13`, `d22_wa20` (Pose, `5` skeletons).
-- Mã `annotation_uid` & mục `qc/review_log.csv` / IAA liên quan:
-  - `27536920911a2cff-b1` (`wa06`), `22da5db6e05d25b9-b1` (`wa07`), `2e0451039b057f52-b1/-b2/-b3/-p1/-p2` (`wa08`), `bfbfd55b1e3ce714-b1/-b2/-p1` (`wa09`), `97140d707cb88cbb-b1/-b2` (`wa10`), `a227a59d85cedf62-p1` (`wa13`), `693a2f20979fcd5f-p1` (`wa20`), cùng các dòng tương ứng trong `qc/review_log.csv` và báo cáo Pose IAA.
+- **Phạm vi ảnh đã hoàn tất**:
+  - OMS (5 ảnh, 9 box): `d22_wa06.jpg` (`1 child_seat`), `d22_wa07.jpg` (`1 child_seat`), `d22_wa08.jpg` (`1 child_seat`, `2 person`), `d22_wa09.jpg` (`1 child_seat`, `1 person`), `d22_wa10.jpg` (`2 item`).
+  - Pose 17 (4 ảnh, 5 skeleton): `d22_wa08.jpg` (`S3`, `S5`), `d22_wa09.jpg` (`S5`), `d22_wa13.jpg` (`S3`), `d22_wa20.jpg` (`S5`).
+- **Mã annotation & cảnh báo từ checker (`oms_lab check`: `0 ERROR`, `2 REVIEW`)**:
+  - `d22_wa08.jpg` — `2e0451039b057f52-b1` (`before`) / `2e0451039b057f52-b2` (`after`, `R_PENDING`: trẻ em ở `S3` đã bật `can_review=true`), và Pose `2e0451039b057f52-p1` (Reviewer đã căn chỉnh thêm khớp gối `id=14, 15` sau IAA).
+  - `d22_wa09.jpg` — `bfbfd55b1e3ce714-p1` (`R_SCOPE`: có mốc đầu nhưng dưới 6 điểm `visible` — ca `UNCERTAIN_SCOPE` đã chốt trong `qc/review_log.csv`).
+- **Tệp liên quan**: `exports/before/`, `exports/after/`, `qc/review_log.csv` (các dòng `d22_wa06.jpg`–`d22_wa09.jpg`, `d22_wa13.jpg`, `d22_wa20.jpg`), `qc/qc_form.csv`, `report/team/group_report.md`.
